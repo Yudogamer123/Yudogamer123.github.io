@@ -1,0 +1,1521 @@
+/* ==========================================================================
+   JAPANESE SAKURA-INDIGO SINGLE-CARD BIO — CongDatNgo
+   ========================================================================== */
+
+@keyframes nameHueFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ---------- Animated Pixel Miku Cursor + Wavy Trail ---------- */
+.cursor-trail-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+.miku-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  z-index: 9999;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transform: translate3d(-100px, -100px, 0);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+  will-change: transform;
+}
+
+/* ---------- Minimalist Typewriter Intro Splash ---------- */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 18, 36, 0.9), rgba(11, 9, 18, 0.97));
+  backdrop-filter: blur(18px);
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.intro-splash.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-beams {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 32% 38%, rgba(244, 114, 182, 0.16), transparent 52%),
+    radial-gradient(circle at 68% 62%, rgba(129, 140, 248, 0.14), transparent 52%);
+  pointer-events: none;
+}
+
+.intro-center {
+  position: relative;
+  text-align: center;
+}
+
+.intro-typewriter {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.type-caret,
+.bio-name-caret {
+  display: inline-block;
+  margin-left: 3px;
+  color: #f472b6;
+  font-weight: 400;
+  animation: blinkCaret 0.85s steps(1) infinite;
+}
+
+/* ---------- Floating Top-Left Corner Controls ---------- */
+.floating-controls {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.float-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 196, 218, 0.22);
+  background: rgba(24, 16, 32, 0.62);
+  backdrop-filter: blur(16px);
+  color: #f8e8f0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.float-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 114, 182, 0.55);
+  background: rgba(38, 22, 48, 0.82);
+}
+
+.float-heart {
+  color: #fb7185;
+}
+
+.float-heart:hover,
+.float-heart.is-liked {
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, 0.6);
+}
+
+/* ---------- Centered Single-Card Viewport ---------- */
+.bio-viewport {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+
+/* Japanese Twilight Plum-Indigo Glass Card with Subtle Sakura Gradient Rim */
+.bio-card {
+  position: relative;
+  width: 100%;
+  max-width: 472px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(28, 19, 38, 0.64) 0%, rgba(16, 17, 30, 0.72) 100%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(255, 182, 209, 0.24);
+  box-shadow:
+    0 26px 68px rgba(8, 4, 16, 0.62),
+    0 0 36px rgba(244, 114, 182, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bio-card.is-tilting {
+  border-color: rgba(255, 160, 198, 0.48);
+  box-shadow:
+    0 34px 82px rgba(8, 4, 16, 0.72),
+    0 0 44px rgba(244, 114, 182, 0.22),
+    0 0 24px rgba(129, 140, 248, 0.16);
+}
+
+/* Subtle 3D Specular Glare */
+.bio-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 214, 232, 0.12),
+    rgba(165, 180, 252, 0.05) 40%,
+    transparent 68%
+  );
+}
+
+.bio-card.is-tilting .bio-glare {
+  opacity: 1;
+}
+
+/* ---------- Top Miku Banner ---------- */
+.bio-banner {
+  position: relative;
+  height: 132px;
+  border-radius: 21px 21px 0 0;
+  overflow: hidden;
+}
+
+.bio-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.bio-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 12, 26, 0.14) 0%, rgba(24, 16, 34, 0.72) 100%);
+}
+
+.bio-banner-pills {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.banner-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fce7f3;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(24, 14, 34, 0.62);
+  border: 1px solid rgba(255, 182, 209, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- Card Inner Body ---------- */
+.bio-body {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px 18px;
+}
+
+/* Row 1: Avatar overlapping banner + Stats on Right */
+.bio-top-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bio-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 82px;
+  height: 82px;
+  margin-top: -42px;
+}
+
+.bio-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #1b1326;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 182, 209, 0.35);
+  background: #1b1326;
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3.5px solid #1b1326;
+}
+
+.status-online { background: #23a55a; }
+.status-idle { background: #f0b232; }
+.status-dnd { background: #f23f43; }
+.status-offline { background: #80848e; }
+
+.bio-stats {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #e9d8e6;
+}
+
+.bio-stat-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-heart-icon {
+  color: #fb7185;
+}
+
+/* Row 2: Discord Identity Block (100% below banner) */
+.bio-identity {
+  margin-bottom: 14px;
+}
+
+.bio-name {
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  line-height: 1.25;
+  min-height: 1.9rem;
+  margin: 0 0 5px;
+  display: flex;
+  align-items: center;
+}
+
+/* Japanese Sakura-Gold-Indigo Flowing Gradient Text */
+.bio-name-text {
+  background: linear-gradient(90deg, #ffb3c6 0%, #f472b6 30%, #c084fc 60%, #93c5fd 85%, #ffb3c6 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nameHueFlow 6s ease infinite;
+  filter: drop-shadow(0 2px 10px rgba(244, 114, 182, 0.35));
+}
+
+.dc-identity-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.dc-username {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #e2d4e4;
+}
+
+.dc-dot-sep {
+  color: #8b7a94;
+  font-size: 0.85rem;
+}
+
+.dc-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 182, 209, 0.1);
+  border: 1px solid rgba(255, 182, 209, 0.22);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fce7f3;
+}
+
+.tag-ic {
+  font-size: 0.74rem;
+}
+
+.dc-badges-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 182, 209, 0.16);
+}
+
+.dc-badge {
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s ease;
+}
+
+.dc-badge:hover {
+  transform: scale(1.14);
+}
+
+/* Primary Discord CTA + Widget Row */
+.cta-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.btn-discord-cta {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.btn-discord-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow: 0 8px 24px rgba(236, 72, 153, 0.36);
+}
+
+.btn-widget-open {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 182, 209, 0.28);
+  background: rgba(255, 182, 209, 0.12);
+  color: #fce7f3;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 800;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-widget-open:hover {
+  transform: translateY(-1px);
+  background: rgba(244, 114, 182, 0.24);
+  border-color: rgba(244, 114, 182, 0.55);
+}
+
+/* ---------- Minimal Inline Text Tabs ---------- */
+.bio-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid rgba(255, 182, 209, 0.14);
+}
+
+.bio-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #a899b3;
+  transition: color 0.18s ease;
+}
+
+.bio-tab:hover {
+  color: #fdf2f8;
+}
+
+.bio-tab.active {
+  color: #fff;
+}
+
+.bio-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f472b6, #818cf8);
+}
+
+/* ---------- Dynamic Compact Stage ---------- */
+.bio-stage {
+  padding: 12px 0;
+}
+
+/* Discord Live Presence Strip */
+.dc-presence-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 182, 209, 0.14);
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 10px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.dc-presence-card:hover {
+  border-color: rgba(244, 114, 182, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dc-avatar-box {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.dc-mini-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dc-avatar-box .status-dot {
+  width: 12px;
+  height: 12px;
+  border-width: 2.5px;
+}
+
+.dc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dc-top-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dc-handle {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #fdf2f8;
+}
+
+.dc-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #86efac;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #23a55a;
+}
+
+.dc-activity {
+  margin: 1px 0 0;
+  font-size: 0.78rem;
+  color: #c4b5cc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dc-elapsed {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+/* Bio Summary Line + Topic Tags */
+.bio-summary-block {
+  margin-bottom: 11px;
+}
+
+.bio-summary-line {
+  margin: 0 0 7px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #e9d8e6;
+}
+
+.topic-tags-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fbcfe8;
+  background: rgba(244, 114, 182, 0.14);
+  border: 1px solid rgba(244, 114, 182, 0.28);
+}
+
+/* Clean 2-Column Direct Connections Grid */
+.connect-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b8a5c2;
+  margin-bottom: 7px;
+}
+
+.connect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.connect-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 182, 209, 0.14);
+  color: #f3e8f2;
+  text-decoration: none;
+  font-size: 0.81rem;
+  font-weight: 700;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.connect-tile:hover {
+  background: rgba(244, 114, 182, 0.14);
+  border-color: rgba(244, 114, 182, 0.42);
+  transform: translateY(-1px);
+  color: #fff;
+}
+
+.connect-tile-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.connect-tile-ic {
+  display: grid;
+  place-items: center;
+  color: #f9a8d4;
+  flex-shrink: 0;
+}
+
+.connect-tile-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.connect-tile-ext {
+  display: grid;
+  place-items: center;
+  color: #8f7e99;
+  flex-shrink: 0;
+  transition: color 0.16s ease;
+}
+
+.connect-tile:hover .connect-tile-ext {
+  color: #fbcfe8;
+}
+
+/* ---------- Compact Silver Palace Boosting Board ---------- */
+.sp-compact-board {
+  position: relative;
+  border-radius: 14px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background:
+    linear-gradient(180deg, rgba(22, 14, 28, 0.86), rgba(14, 14, 26, 0.94)),
+    var(--sp-bg) center / cover no-repeat;
+}
+
+.sp-compact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.sp-compact-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: #fde68a;
+}
+
+.sp-compact-sub {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.sp-combo-chip {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fef3c7;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sp-scroll-area {
+  max-height: 168px;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sp-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sp-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.35);
+  border-radius: 999px;
+}
+
+.sp-mini-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+.sp-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sp-row,
+.sp-special-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 18, 30, 0.68);
+  color: #e2e8f0;
+  font-size: 0.73rem;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sp-special-row {
+  width: 100%;
+  margin-top: 5px;
+  border-color: rgba(244, 114, 182, 0.35);
+}
+
+.sp-row strong,
+.sp-special-row strong {
+  color: #fcd34d;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.sp-pickable.is-selected {
+  border-color: #23a55a;
+  background: rgba(35, 165, 90, 0.22);
+}
+
+.sp-compact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sp-est-sum {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.sp-est-sum strong {
+  color: #4ade80;
+  font-size: 0.88rem;
+}
+
+.sp-foot-btns {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Compact Donate Tab ---------- */
+.donate-compact-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 182, 209, 0.16);
+}
+
+.donate-qr-sm {
+  flex-shrink: 0;
+  width: 118px;
+  height: 118px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  padding: 4px;
+}
+
+.donate-qr-sm img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.donate-compact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.donate-bank-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #f472b6;
+  letter-spacing: 0.06em;
+}
+
+.donate-holder {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: #fff;
+  margin: 3px 0;
+}
+
+.donate-stk-sm {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  margin-bottom: 10px;
+}
+
+.donate-compact-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-miku-sm,
+.btn-outline-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.btn-miku-sm {
+  border: none;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  color: #fff;
+}
+
+.btn-outline-sm {
+  border: 1px solid rgba(255, 182, 209, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3e8f2;
+}
+
+/* ---------- Docked Music Player + 3-Line Blurred Synced Lyrics ---------- */
+.bio-music {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 182, 209, 0.14);
+}
+
+.mp-compact-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.mp-cover {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 182, 209, 0.22);
+}
+
+.mp-compact-center {
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-title-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.mp-title {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-time-row {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #b8a5c2;
+  display: flex;
+  gap: 3px;
+}
+
+.mp-progress {
+  padding: 5px 0;
+  touch-action: none;
+}
+
+.mp-progress-track {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 182, 209, 0.2);
+  overflow: hidden;
+}
+
+.mp-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f472b6, #818cf8);
+}
+
+.mp-compact-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mp-ctrl-btn,
+.mp-list-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #d8c8de;
+  display: grid;
+  place-items: center;
+  transition: color 0.15s, background 0.15s;
+}
+
+.mp-ctrl-btn:hover,
+.mp-list-btn:hover,
+.mp-list-btn.is-active {
+  color: #fff;
+  background: rgba(244, 114, 182, 0.2);
+}
+
+.mp-play-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #f472b6, #818cf8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.mp-play-btn:hover {
+  transform: scale(1.07);
+}
+
+/* 3-Line Blurred Synced Lyrics */
+.mp-lyrics-viewport {
+  margin-top: 9px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(12, 8, 20, 0.32);
+  overflow: hidden;
+  text-align: center;
+}
+
+.mp-lyrics-track {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mp-line {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  min-height: 1.25em;
+  overflow: visible;
+  transition: opacity 0.28s ease, filter 0.28s ease;
+}
+
+.mp-line.is-prev,
+.mp-line.is-next {
+  font-size: 0.74rem;
+  color: rgba(226, 206, 232, 0.55);
+  filter: blur(1.3px);
+  opacity: 0.65;
+}
+
+.mp-line.is-active {
+  color: #fff;
+  font-size: 0.9rem;
+  filter: none;
+  opacity: 1;
+}
+
+/* Collapsible Tracklist */
+.mp-tracklist {
+  margin-top: 8px;
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.mp-track-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d8c8de;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+
+.mp-track-item:hover,
+.mp-track-item.is-active {
+  background: rgba(244, 114, 182, 0.2);
+  color: #fff;
+}
+
+.mp-track-thumb {
+  width: 34px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ---------- Toast Notification ---------- */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: rgba(22, 14, 32, 0.94);
+  border: 1px solid rgba(255, 182, 209, 0.3);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   LIGHT THEME — Japanese Sakura Washi Glass (100% Cohesive & Readable)
+   ========================================================================== */
+[data-theme="light"] .float-btn {
+  background: rgba(255, 245, 249, 0.82);
+  border-color: rgba(219, 112, 147, 0.28);
+  color: #3b1f36;
+}
+
+[data-theme="light"] .float-btn:hover {
+  background: rgba(255, 232, 241, 0.95);
+  border-color: rgba(219, 112, 147, 0.55);
+}
+
+[data-theme="light"] .bio-card {
+  background: linear-gradient(160deg, rgba(255, 247, 250, 0.82) 0%, rgba(246, 240, 252, 0.85) 100%);
+  border-color: rgba(219, 112, 147, 0.3);
+  box-shadow:
+    0 24px 60px rgba(74, 32, 66, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+}
+
+[data-theme="light"] .bio-avatar,
+[data-theme="light"] .status-dot {
+  border-color: #fff7fa;
+}
+
+[data-theme="light"] .bio-name-text {
+  background: linear-gradient(90deg, #be185d 0%, #db2777 35%, #6d28d9 70%, #be185d 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
+}
+
+[data-theme="light"] .dc-username,
+[data-theme="light"] .bio-stats,
+[data-theme="light"] .bio-summary-line {
+  color: #4a2c44;
+}
+
+[data-theme="light"] .dc-tag-pill {
+  background: rgba(219, 39, 119, 0.1);
+  border-color: rgba(219, 39, 119, 0.24);
+  color: #831843;
+}
+
+[data-theme="light"] .dc-badges-row {
+  background: rgba(219, 39, 119, 0.08);
+  border-color: rgba(219, 39, 119, 0.18);
+}
+
+[data-theme="light"] .bio-tabs {
+  border-bottom-color: rgba(157, 23, 77, 0.14);
+}
+
+[data-theme="light"] .bio-tab {
+  color: #7c5c75;
+}
+
+[data-theme="light"] .bio-tab.active,
+[data-theme="light"] .dc-handle,
+[data-theme="light"] .mp-title,
+[data-theme="light"] .donate-holder,
+[data-theme="light"] .connect-tile {
+  color: #2b1428;
+}
+
+[data-theme="light"] .dc-activity,
+[data-theme="light"] .connect-section-label,
+[data-theme="light"] .mp-time-row {
+  color: #6b4b65;
+}
+
+[data-theme="light"] .topic-tag {
+  color: #9d174d;
+  background: rgba(244, 114, 182, 0.16);
+  border-color: rgba(219, 39, 119, 0.28);
+}
+
+[data-theme="light"] .dc-presence-card,
+[data-theme="light"] .connect-tile,
+[data-theme="light"] .donate-compact-card,
+[data-theme="light"] .mp-lyrics-viewport {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(219, 112, 147, 0.22);
+}
+
+[data-theme="light"] .connect-tile:hover {
+  background: rgba(252, 231, 243, 0.9);
+  border-color: rgba(219, 39, 119, 0.42);
+}
+
+[data-theme="light"] .connect-tile-ic {
+  color: #be185d;
+}
+
+[data-theme="light"] .bio-music {
+  border-top-color: rgba(157, 23, 77, 0.14);
+}
+
+[data-theme="light"] .mp-progress-track {
+  background: rgba(157, 23, 77, 0.16);
+}
+
+[data-theme="light"] .mp-ctrl-btn,
+[data-theme="light"] .mp-list-btn {
+  color: #4a2c44;
+}
+
+[data-theme="light"] .mp-line.is-active {
+  color: #2b1428;
+  text-shadow: none;
+}
+
+[data-theme="light"] .mp-line.is-prev,
+[data-theme="light"] .mp-line.is-next {
+  color: rgba(91, 52, 84, 0.58);
+}
+
+[data-theme="light"] .btn-outline-sm {
+  color: #4a2c44;
+  border-color: rgba(157, 23, 77, 0.26);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Choreographed Spring Entrance After Intro Splash ---------- */
+body.is-intro-locked .bio-card {
+  opacity: 0;
+  transform: translateY(34px) scale(0.92);
+  filter: blur(10px);
+}
+
+body.is-intro-locked .stagger-item {
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  filter: blur(5px);
+}
+
+body.is-revealed .bio-card {
+  animation: bioCardSpringIn 0.72s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+}
+
+body.is-entered .bio-card {
+  animation: none;
+  opacity: 1;
+  filter: none;
+}
+
+body.is-revealed .stagger-item {
+  opacity: 0;
+  animation: staggerPopIn 0.54s cubic-bezier(0.22, 1.14, 0.36, 1) forwards;
+  animation-delay: calc(0.12s + var(--stagger, 1) * 0.075s);
+}
+
+@keyframes bioCardSpringIn {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.92);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes staggerPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ---------- Miku Nakano Interactive "About Me" Widget Modal ---------- */
+.widget-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 850;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 6, 18, 0.62);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.widget-modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.miku-widget-card {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(32, 20, 42, 0.94) 0%, rgba(18, 17, 32, 0.96) 100%);
+  border: 1px solid rgba(255, 182, 209, 0.32);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), 0 0 42px rgba(244, 114, 182, 0.18);
+  transform: translateY(18px) scale(0.94);
+  transition: transform 0.34s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.widget-modal-backdrop.is-open .miku-widget-card {
+  transform: translateY(0) scale(1);
+}
+
+.widget-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 182, 209, 0.28);
+  background: rgba(20, 12, 28, 0.65);
+  color: #fce7f3;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.widget-close-btn:hover {
+  background: rgba(244, 114, 182, 0.35);
+  transform: scale(1.08);
+}
+
+/* Top Hero with Masked Miku Portrait on Right (Image 1 & 2 style) */
+.mw-hero {
+  position: relative;
+  min-height: 152px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 182, 209, 0.16);
+  overflow: hidden;
+}
+
+.mw-hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 35%, transparent 100%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.mw-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 64%;
+}
+
+.mw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #f9a8d4;
+  margin-bottom: 10px;
+}
+
+.mw-kicker-ic {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.mw-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.15;
+  margin: 0 0 5px;
+  color: #fff;
+}
+
+.mw-tagline {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e9d8e6;
+}
+
+/* Bottom 2x2 Mini-Image Tiles Grid (Image 1 style) */
+.mw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px 20px 20px;
+}
+
+.mw-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 182, 209, 0.14);
+  text-align: left;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.mw-tile-copy:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 114, 182, 0.5);
+  background: rgba(244, 114, 182, 0.14);
+}
+
+.mw-tile-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  object-fit: cover;
+  object-position: center 22%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 182, 209, 0.25);
+}
+
+.mw-tile-info {
+  min-width: 0;
+}
+
+.mw-tile-val {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mw-tile-sub {
+  font-size: 0.72rem;
+  color: #b8a5c2;
+  margin-top: 2px;
+}
+
+/* Light Mode Support for Widget Button & Modal */
+[data-theme="light"] .btn-widget-open {
+  background: rgba(219, 39, 119, 0.1);
+  border-color: rgba(219, 39, 119, 0.28);
+  color: #831843;
+}
+
+[data-theme="light"] .btn-widget-open:hover {
+  background: rgba(219, 39, 119, 0.18);
+}
+
+[data-theme="light"] .miku-widget-card {
+  background: linear-gradient(160deg, #fff5f8 0%, #f8eef8 100%);
+  border-color: rgba(219, 112, 147, 0.35);
+}
+
+[data-theme="light"] .mw-title,
+[data-theme="light"] .mw-tile-val {
+  color: #2b1428;
+}
+
+[data-theme="light"] .mw-tagline,
+[data-theme="light"] .mw-tile-sub {
+  color: #6b4b65;
+}
+
+[data-theme="light"] .mw-kicker {
+  color: #be185d;
+}
+
+[data-theme="light"] .mw-tile {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(219, 112, 147, 0.2);
+}
+
+/* ---------- Responsive (Mobile) ---------- */
+@media (max-width: 500px) {
+  .bio-body {
+    padding: 0 15px 16px;
+  }
+
+  .connect-grid,
+  .sp-mini-grid,
+  .mw-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .donate-compact-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .donate-compact-btns {
+    justify-content: center;
+  }
+}

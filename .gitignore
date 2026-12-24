@@ -1,0 +1,7 @@
+# Local-only helper assets & unused drafts
+discord-widget-kit/
+assets/images/miku-cursor.png
+assets/images/donate-qr.jpg
+assets/images/silver-palace-bang-gia.png
+.DS_Store
+Thumbs.db

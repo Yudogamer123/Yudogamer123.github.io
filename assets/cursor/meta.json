@@ -1,0 +1,28 @@
+{
+  "frames": [
+    "assets/cursor/frame_0.png",
+    "assets/cursor/frame_1.png",
+    "assets/cursor/frame_2.png",
+    "assets/cursor/frame_3.png",
+    "assets/cursor/frame_4.png",
+    "assets/cursor/frame_5.png",
+    "assets/cursor/frame_6.png",
+    "assets/cursor/frame_7.png"
+  ],
+  "seq": [],
+  "rates": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+  ],
+  "defaultJifRate": 7,
+  "size": [
+    96,
+    96
+  ]
+}
