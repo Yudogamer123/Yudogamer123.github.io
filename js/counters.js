@@ -13,9 +13,10 @@ async function apiHit(ns, key) {
 
 async function apiGet(ns, key) {
   const res = await fetch(`${API_BASE}/get/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+  if (res.status === 404) return 0;
   if (!res.ok) throw new Error('get failed');
   const data = await res.json();
-  return Number(data.value);
+  return Number(data.value || 0);
 }
 
 function spawnHeartBurst(originBtn) {
@@ -41,6 +42,9 @@ export function initCounters(namespace, showToast) {
   const likesEl = document.getElementById('stat-likes');
   const likeBtn = document.getElementById('like-btn');
 
+  const viewsCacheKey = `cdn-views-cache-${namespace}`;
+  const likesCacheKey = `cdn-likes-cache-${namespace}`;
+
   // 1. Views: +1 per visitor session on real backend
   const loadViews = async () => {
     const seenKey = `cdn-seen-${namespace}`;
@@ -50,14 +54,14 @@ export function initCounters(namespace, showToast) {
         ? await apiGet(namespace, 'views').catch(() => apiHit(namespace, 'views'))
         : await apiHit(namespace, 'views');
       sessionStorage.setItem(seenKey, '1');
-      localStorage.setItem('cdn-views-cache', String(val));
+      localStorage.setItem(viewsCacheKey, String(val));
       viewsEl.textContent = String(val);
     } catch {
-      let local = Number(localStorage.getItem('cdn-views-cache') || 0);
+      let local = Number(localStorage.getItem(viewsCacheKey) || 0);
       if (!alreadyCounted) {
         local += 1;
         sessionStorage.setItem(seenKey, '1');
-        localStorage.setItem('cdn-views-cache', String(local));
+        localStorage.setItem(viewsCacheKey, String(local));
       }
       viewsEl.textContent = String(local);
     }
@@ -71,10 +75,10 @@ export function initCounters(namespace, showToast) {
   const loadLikes = async () => {
     try {
       const val = await apiGet(namespace, 'likes');
-      localStorage.setItem('cdn-likes-cache', String(val));
+      localStorage.setItem(likesCacheKey, String(val));
       likesEl.textContent = String(val);
     } catch {
-      likesEl.textContent = localStorage.getItem('cdn-likes-cache') || '0';
+      likesEl.textContent = localStorage.getItem(likesCacheKey) || '0';
     }
   };
 
@@ -91,11 +95,11 @@ export function initCounters(namespace, showToast) {
 
     try {
       const val = await apiHit(namespace, 'likes');
-      localStorage.setItem('cdn-likes-cache', String(val));
+      localStorage.setItem(likesCacheKey, String(val));
       likesEl.textContent = String(val);
     } catch {
       const next = Number(likesEl.textContent || 0) + 1;
-      localStorage.setItem('cdn-likes-cache', String(next));
+      localStorage.setItem(likesCacheKey, String(next));
       likesEl.textContent = String(next);
     }
     showToast('Cảm ơn bạn đã thả tym (+1 ♥)');

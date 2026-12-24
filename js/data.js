@@ -19,7 +19,7 @@ export const PROFILE = {
 
   youtubeBgId: '_sCroskKpyQ',
   clickSfx: 'assets/audio/click-sfx.mp3',
-  counterNamespace: 'congdatngo-miku-nakano-v2',
+  counterNamespace: 'congdatngo-dev-v1',
 
   polaroidImages: [
     'assets/images/miku-polaroid.jpg',
