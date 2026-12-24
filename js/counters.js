@@ -1,22 +1,47 @@
 /**
- * Bộ đếm Lượt xem (+1 mắt mỗi người vào web) & Lượt thả tym (+1 tim khi bấm)
- * sử dụng backend miễn phí Abacus API (có fallback localStorage khi offline).
+ * Bộ đếm Lượt xem duy nhất (1 IP / 1 máy = tối đa +1 mắt, F5 hay mở lại không tăng)
+ * & Lượt thả tym (+1 tim mỗi người) qua Abacus API miễn phí.
  */
 const API_BASE = 'https://abacus.jasoncameron.dev';
 
 async function apiHit(ns, key) {
-  const res = await fetch(`${API_BASE}/hit/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+  const res = await fetch(`${API_BASE}/hit/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, {
+    cache: 'no-store',
+  });
   if (!res.ok) throw new Error('hit failed');
   const data = await res.json();
-  return Number(data.value);
+  return Number(data.value || 0);
 }
 
 async function apiGet(ns, key) {
-  const res = await fetch(`${API_BASE}/get/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, { cache: 'no-store' });
+  const res = await fetch(`${API_BASE}/get/${encodeURIComponent(ns)}/${encodeURIComponent(key)}`, {
+    cache: 'no-store',
+  });
   if (res.status === 404) return 0;
   if (!res.ok) throw new Error('get failed');
   const data = await res.json();
   return Number(data.value || 0);
+}
+
+async function getHashedIpKey() {
+  try {
+    const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const { ip } = await res.json();
+    if (!ip) return null;
+
+    if (window.crypto?.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
+      const hex = Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('')
+        .slice(0, 16);
+      return `ip_${hex}`;
+    }
+    return `ip_${ip.replace(/[^a-zA-Z0-9]/g, '_')}`;
+  } catch {
+    return null;
+  }
 }
 
 function spawnHeartBurst(originBtn) {
@@ -44,31 +69,47 @@ export function initCounters(namespace, showToast) {
 
   const viewsCacheKey = `cdn-views-cache-${namespace}`;
   const likesCacheKey = `cdn-likes-cache-${namespace}`;
+  const visitedKey = `cdn-visited-${namespace}`;
+  const likedKey = `cdn-liked-${namespace}`;
 
-  // 1. Views: +1 per visitor session on real backend
+  // 1. Unique Views: 1 IP & 1 device = strictly +1 view total (refresh/reopen/incognito on same IP won't add)
   const loadViews = async () => {
-    const seenKey = `cdn-seen-${namespace}`;
-    const alreadyCounted = sessionStorage.getItem(seenKey) === '1';
+    const alreadyLocal = localStorage.getItem(visitedKey) === '1';
+
     try {
-      const val = alreadyCounted
-        ? await apiGet(namespace, 'views').catch(() => apiHit(namespace, 'views'))
-        : await apiHit(namespace, 'views');
-      sessionStorage.setItem(seenKey, '1');
+      let shouldCount = !alreadyLocal;
+
+      if (shouldCount) {
+        const ipKey = await getHashedIpKey();
+        if (ipKey) {
+          const seenIp = await apiGet(namespace, ipKey);
+          if (seenIp > 0) {
+            shouldCount = false;
+          } else {
+            await apiHit(namespace, ipKey);
+          }
+        }
+      }
+
+      const val = shouldCount
+        ? await apiHit(namespace, 'views')
+        : await apiGet(namespace, 'views');
+
+      localStorage.setItem(visitedKey, '1');
       localStorage.setItem(viewsCacheKey, String(val));
       viewsEl.textContent = String(val);
     } catch {
       let local = Number(localStorage.getItem(viewsCacheKey) || 0);
-      if (!alreadyCounted) {
+      if (!alreadyLocal) {
         local += 1;
-        sessionStorage.setItem(seenKey, '1');
+        localStorage.setItem(visitedKey, '1');
         localStorage.setItem(viewsCacheKey, String(local));
       }
       viewsEl.textContent = String(local);
     }
   };
 
-  // 2. Likes: fetch real global total on load, +1 when clicking Heart button
-  const likedKey = `cdn-liked-${namespace}`;
+  // 2. Likes: fetch real global total on load, +1 when clicking Heart button (once per device)
   let hasLiked = localStorage.getItem(likedKey) === '1';
   likeBtn.classList.toggle('is-liked', hasLiked);
 
