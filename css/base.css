@@ -37,8 +37,8 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body, a, button, input, textarea, [role="slider"] {
-    cursor: none !important;
+  html, body, a, button, input, textarea, [role="slider"] {
+    cursor: url('../assets/cursor/miku-hw-cursor.png') 2 2, auto !important;
   }
 }
 
@@ -79,7 +79,7 @@ textarea:focus-visible,
   text-shadow: 0 0 14px rgba(91, 140, 255, 0.28);
 }
 
-/* Pixel-Art Animated Miku Cursor (from Wait_1_96.ani) + Trail */
+/* Hardware Miku Cursor + Ultra-Light On-Demand Trail Canvas */
 .cursor-trail-canvas {
   position: fixed;
   inset: 0;
@@ -89,39 +89,24 @@ textarea:focus-visible,
   pointer-events: none;
 }
 
-.miku-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 48px;
-  height: 48px;
-  image-rendering: pixelated;
-  z-index: 9999;
-  pointer-events: none;
-  transform: translate3d(-100px, -100px, 0);
-  filter: drop-shadow(0 3px 8px rgba(91, 140, 255, 0.4));
-}
-
 @media (hover: none), (pointer: coarse) {
-  .miku-cursor,
   .cursor-trail-canvas {
     display: none;
   }
 }
 
-/* Full-Bleed Live YouTube Video Background */
+/* Full-Bleed Live YouTube Video Background (GPU-isolated, zero parallax repaint) */
 .bg-stage {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  contain: strict;
 }
 
 .bg-parallax {
   position: absolute;
-  inset: -4%;
-  transition: transform 240ms var(--ease-out);
-  will-change: transform;
+  inset: 0;
 }
 
 .bg-yt-wrap {

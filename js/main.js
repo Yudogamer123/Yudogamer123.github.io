@@ -102,69 +102,91 @@ function initMikuWidgetModal() {
   });
 }
 
-/* Live YouTube Video Background */
+/* Live YouTube Video Background (stationary GPU layer — zero cursor lag) */
 function initLiveBg() {
   const bgYtWrap = document.getElementById('bg-yt-wrap');
   if (bgYtWrap && PROFILE.youtubeBgId) {
     const id = PROFILE.youtubeBgId;
     bgYtWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1" allow="autoplay; encrypted-media" title="Live Video Wallpaper"></iframe>`;
   }
-
-  const parallaxEl = document.getElementById('bg-parallax');
-  if (parallaxEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.addEventListener('pointermove', (e) => {
-      const rx = (e.clientX / window.innerWidth - 0.5) * -10;
-      const ry = (e.clientY / window.innerHeight - 0.5) * -10;
-      parallaxEl.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-    });
-  }
 }
 
-/* Refined 3D Perspective Tilt + Specular Glare */
+/* Refined 3D Perspective Tilt + Specular Glare (cached rect, zero layout thrash) */
 function initBioCard3DMotion() {
   const card = document.getElementById('bio-card');
   if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+  let rect = null;
   let targetRx = 0;
   let targetRy = 0;
   let currentRx = 0;
   let currentRy = 0;
+  let gx = 50;
+  let gy = 50;
   let hovering = false;
+  let rafId = null;
 
   const animate = () => {
-    currentRx += (targetRx - currentRx) * 0.11;
-    currentRy += (targetRy - currentRy) * 0.11;
-    const scale = hovering ? 1.01 : 1;
+    currentRx += (targetRx - currentRx) * 0.14;
+    currentRy += (targetRy - currentRy) * 0.14;
+    const scale = hovering ? 1.008 : 1;
     card.style.transform = `perspective(1200px) rotateX(${currentRx.toFixed(2)}deg) rotateY(${currentRy.toFixed(2)}deg) scale3d(${scale}, ${scale}, 1)`;
-    if (hovering || Math.abs(currentRx) > 0.03 || Math.abs(currentRy) > 0.03) {
-      requestAnimationFrame(animate);
+    if (hovering) {
+      card.style.setProperty('--gx', `${gx.toFixed(1)}%`);
+      card.style.setProperty('--gy', `${gy.toFixed(1)}%`);
+    }
+    if (hovering || Math.abs(currentRx) > 0.04 || Math.abs(currentRy) > 0.04) {
+      rafId = requestAnimationFrame(animate);
     } else {
       card.style.transform = '';
+      rafId = null;
     }
   };
 
-  card.addEventListener('pointerenter', () => {
-    hovering = true;
-    card.classList.add('is-tilting');
-    requestAnimationFrame(animate);
-  });
+  card.addEventListener(
+    'pointerenter',
+    () => {
+      rect = card.getBoundingClientRect();
+      hovering = true;
+      card.classList.add('is-tilting');
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    },
+    { passive: true }
+  );
 
-  card.addEventListener('pointermove', (e) => {
-    const rect = card.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    targetRx = (0.5 - py) * 9.5;
-    targetRy = (px - 0.5) * 9.5;
-    card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
-    card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-  });
+  card.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!rect) rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      targetRx = (0.5 - py) * 8.5;
+      targetRy = (px - 0.5) * 8.5;
+      gx = px * 100;
+      gy = py * 100;
+    },
+    { passive: true }
+  );
 
-  card.addEventListener('pointerleave', () => {
-    hovering = false;
-    targetRx = 0;
-    targetRy = 0;
-    card.classList.remove('is-tilting');
-  });
+  card.addEventListener(
+    'pointerleave',
+    () => {
+      hovering = false;
+      rect = null;
+      targetRx = 0;
+      targetRy = 0;
+      card.classList.remove('is-tilting');
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'resize',
+    () => {
+      rect = null;
+    },
+    { passive: true }
+  );
 }
 
 /* Sound Mute / Unmute Floating Button */

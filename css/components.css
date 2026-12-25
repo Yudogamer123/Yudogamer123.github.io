@@ -8,26 +8,12 @@
   100% { background-position: 0% 50%; }
 }
 
-/* ---------- Animated Pixel Miku Cursor + Wavy Trail ---------- */
+/* ---------- On-Demand Pixel Miku Wavy Trail Canvas ---------- */
 .cursor-trail-canvas {
   position: fixed;
   inset: 0;
   z-index: 9998;
   pointer-events: none;
-}
-
-.miku-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 44px;
-  height: 44px;
-  z-index: 9999;
-  pointer-events: none;
-  image-rendering: pixelated;
-  transform: translate3d(-100px, -100px, 0);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
-  will-change: transform;
 }
 
 /* ---------- Minimalist Typewriter Intro Splash ---------- */
@@ -94,8 +80,8 @@
   height: 40px;
   border-radius: 12px;
   border: 1px solid rgba(255, 196, 218, 0.22);
-  background: rgba(24, 16, 32, 0.62);
-  backdrop-filter: blur(16px);
+  background: rgba(24, 16, 32, 0.72);
+  backdrop-filter: blur(8px);
   color: #f8e8f0;
   display: grid;
   place-items: center;
@@ -129,19 +115,18 @@
   padding: 28px 16px;
 }
 
-/* Japanese Twilight Plum-Indigo Glass Card with Subtle Sakura Gradient Rim */
+/* Japanese Twilight Plum-Indigo Glass Card (GPU-tuned blur for locked 60fps) */
 .bio-card {
   position: relative;
   width: 100%;
   max-width: 472px;
   border-radius: 22px;
-  background: linear-gradient(160deg, rgba(28, 19, 38, 0.64) 0%, rgba(16, 17, 30, 0.72) 100%);
-  backdrop-filter: blur(22px) saturate(155%);
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  background: linear-gradient(160deg, rgba(28, 19, 38, 0.72) 0%, rgba(16, 17, 30, 0.8) 100%);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
   border: 1px solid rgba(255, 182, 209, 0.24);
   box-shadow:
-    0 26px 68px rgba(8, 4, 16, 0.62),
-    0 0 36px rgba(244, 114, 182, 0.12),
+    0 22px 54px rgba(8, 4, 16, 0.58),
     0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   transform-style: preserve-3d;
   will-change: transform;
@@ -216,9 +201,8 @@
   color: #fce7f3;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(24, 14, 34, 0.62);
+  background: rgba(24, 14, 34, 0.74);
   border: 1px solid rgba(255, 182, 209, 0.25);
-  backdrop-filter: blur(8px);
 }
 
 /* ---------- Card Inner Body ---------- */
